@@ -1,5 +1,5 @@
 
-name: Deploy Aplikasi Belajar Hijaiyah
+name: Deploy Aplikasi Hijaiyah
 
 on:
   push:
@@ -14,61 +14,36 @@ permissions:
   id-token: write
 
 concurrency:
-  group: github-pages
+  group: pages
   cancel-in-progress: true
 
 jobs:
-  build:
-    name: Persiapan Aplikasi
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Mengambil source code
-        uses: actions/checkout@v4
-
-      - name: Memeriksa file utama aplikasi
-        run: |
-          echo "Memeriksa aplikasi..."
-
-          if [ ! -f index.html ]; then
-            echo "ERROR: index.html tidak ditemukan!"
-            exit 1
-          fi
-
-          echo "index.html ditemukan."
-
-      - name: Memeriksa aset aplikasi
-        run: |
-          echo "Memeriksa folder aset..."
-
-          find . -type f \
-            -not -path './.git/*' \
-            -not -path './.github/*' \
-            | sort
-
-      - name: Menyiapkan GitHub Pages
-        uses: actions/configure-pages@v5
-
-      - name: Mengunggah seluruh aplikasi
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: .
-
   deploy:
-    name: Publikasi GitHub Pages
+    name: Publikasi Aplikasi Hijaiyah
     runs-on: ubuntu-latest
-    needs: build
 
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
-      - name: Menerbitkan aplikasi
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validasi file aplikasi
+        run: |
+          test -s index.html
+          test -s manifest.json
+          echo "File aplikasi ditemukan."
+
+      - name: Konfigurasi GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload aplikasi
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+      - name: Deploy aplikasi
         id: deployment
         uses: actions/deploy-pages@v4
-
-      - name: Menampilkan alamat aplikasi
-        run: |
-          echo "Aplikasi berhasil dipublikasikan."
-          echo "URL: ${{ steps.deployment.outputs.page_url }}"
