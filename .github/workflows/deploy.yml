@@ -1,0 +1,68 @@
+
+name: Deploy Aplikasi Hijaiyah ke GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Mengambil source code
+        uses: actions/checkout@v4
+
+      - name: Menyiapkan Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Memasang dependensi
+        run: npm ci
+
+      - name: Menjalankan build aplikasi
+        run: npm run build
+
+      - name: Memeriksa hasil build
+        run: |
+          test -d dist || test -d build
+
+      - name: Menentukan folder publikasi
+        id: output
+        run: |
+          if [ -d dist ]; then
+            echo "folder=dist" >> "$GITHUB_OUTPUT"
+          else
+            echo "folder=build" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Mengunggah hasil build
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ steps.output.outputs.folder }}
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    runs-on: ubuntu-latest
+    needs: build
+
+    steps:
+      - name: Publikasi ke GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
