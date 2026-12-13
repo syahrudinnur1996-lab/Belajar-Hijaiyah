@@ -1,0 +1,9 @@
+{
+  "name": "aplikasi-hijaiyah-siap-github",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Aplikasi pembelajaran 29 huruf Hijaiyah (Tanpa Harakat dan Dengan Harakat) siap diunggah ke GitHub Pages.",
+  "scripts": {
+    "serve": "npx serve ."
+  }
+}

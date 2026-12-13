@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Belajar Huruf Hijaiyah</title>
+  <style>
+    :root {
+      --bg-start: #f5f9ff;
+      --bg-end: #eef6f2;
+      --card-bg: #ffffff;
+      --primary: #1b6ca8;
+      --primary-dark: #124c78;
+      --accent: #2a9d8f;
+      --text-main: #18222f;
+      --text-muted: #526071;
+      --border: #dce5ef;
+      --active-bg: #e6f2fc;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(135deg, var(--bg-start), var(--bg-end));
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .app-shell {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .welcome-screen {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 36px 28px;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(24, 34, 47, 0.06);
+      animation: fadeInUp 0.45s ease;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .welcome-arabic {
+      font-size: 3rem;
+      line-height: 1.4;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+
+    .welcome-title {
+      margin: 0 0 10px;
+      font-size: 1.85rem;
+    }
+
+    .welcome-subtitle {
+      margin: 0 auto 24px;
+      max-width: 640px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 11px 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: #e9eff5;
+      color: var(--text-main);
+    }
+
+    .btn-secondary:hover {
+      background: #dce5ef;
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .main-view[hidden] {
+      display: none;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 18px;
+      margin-bottom: 14px;
+    }
+
+    .top-bar-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .top-bar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mode-panel {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 18px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .mode-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .mode-btn.active,
+    .harakat-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .harakat-row[hidden] {
+      display: none;
+    }
+
+    .selected-panel {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .selected-preview {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .selected-glyph {
+      font-size: 4rem;
+      line-height: 1.2;
+      min-width: 96px;
+      text-align: center;
+      color: var(--primary-dark);
+      background: var(--active-bg);
+      border-radius: 14px;
+      padding: 8px 16px;
+    }
+
+    .selected-latin {
+      font-size: 1.45rem;
+      font-weight: 700;
+    }
+
+    .selected-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .letters-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+      gap: 12px;
+    }
+
+    @media (orientation: landscape) and (min-width: 700px) {
+      .letters-grid {
+        grid-template-columns: repeat(6, 1fr);
+      }
+    }
+
+    .letter-card {
+      background: var(--card-bg);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .letter-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+    }
+
+    .letter-card.selected {
+      border-color: var(--primary);
+      background: var(--active-bg);
+    }
+
+    .letter-glyph {
+      font-size: 2.5rem;
+      line-height: 1.3;
+      color: var(--text-main);
+    }
+
+    .letter-label {
+      margin-top: 6px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .synth-note {
+      margin-top: 18px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <section id="welcomeScreen" class="welcome-screen" aria-label="Halaman Pembuka">
+      <div class="welcome-arabic">بِسْمِ اللَّهِ</div>
+      <h1 class="welcome-title">Belajar Huruf Hijaiyah</h1>
+      <p class="welcome-subtitle">
+        Latihan mengenal dan melafalkan 29 huruf Hijaiyah dengan mode tanpa harakat dan berharakat.
+      </p>
+      <button id="startAppBtn" class="btn btn-primary" type="button">Mulai Belajar</button>
+    </section>
+
+    <main id="mainAppView" class="main-view" hidden>
+      <header class="top-bar">
+        <h2 class="top-bar-title">Belajar Huruf Hijaiyah</h2>
+        <div class="top-bar-controls">
+          <button id="landscapeBtn" class="btn btn-secondary" type="button">Lanskap</button>
+          <button id="homeBtn" class="btn btn-secondary" type="button">Menu Utama</button>
+        </div>
+      </header>
+
+      <section class="mode-panel" aria-label="Mode Pembelajaran">
+        <div class="mode-group" role="tablist" aria-label="Pilihan Mode">
+          <button id="modeTanpaBtn" class="btn btn-secondary mode-btn active" type="button" data-mode="tanpa_harakat">
+            Tanpa Harakat
+          </button>
+          <button id="modeDenganBtn" class="btn btn-secondary mode-btn" type="button" data-mode="dengan_harakat">
+            Dengan Harakat
+          </button>
+        </div>
+
+        <div id="harakatRow" class="mode-group harakat-row" role="group" aria-label="Pilihan Harakat" hidden>
+          <button class="btn btn-secondary harakat-btn active" type="button" data-harakat="fathah">Fathah</button>
+          <button class="btn btn-secondary harakat-btn" type="button" data-harakat="kasrah">Kasrah</button>
+          <button class="btn btn-secondary harakat-btn" type="button" data-harakat="dammah">Dammah</button>
+          <button class="btn btn-secondary harakat-btn" type="button" data-harakat="fathatain">Fathatain</button>
+          <button class="btn btn-secondary harakat-btn" type="button" data-harakat="kasratain">Kasratain</button>
+          <button class="btn btn-secondary harakat-btn" type="button" data-harakat="dammatain">Dammatain</button>
+        </div>
+      </section>
+
+      <section class="selected-panel" aria-label="Huruf Terpilih">
+        <div class="selected-preview">
+          <div id="selectedGlyph" class="selected-glyph">ا</div>
+          <div>
+            <div id="selectedLatin" class="selected-latin">Alif</div>
+          </div>
+        </div>
+        <div class="selected-actions">
+          <button id="playSelectedBtn" class="btn btn-primary" type="button">Lafalkan</button>
+          <button id="replayBtn" class="btn btn-accent" type="button">Ulangi Suara</button>
+          <button id="stopBtn" class="btn btn-secondary" type="button">Hentikan</button>
+        </div>
+      </section>
+
+      <section id="lettersGrid" class="letters-grid" aria-label="Daftar 29 Huruf Hijaiyah"></section>
+
+      <p class="synth-note">
+        Suara dihasilkan secara sintetis di dalam perangkat/browser menggunakan Web Audio API dan Web Speech API.
+      </p>
+    </main>
+  </div>
+
+  <script>
+    const HIJAIYAH_LETTERS = [
+      { id: 1, base: "ا", name: "Alif", fathah: "a", kasrah: "i", dammah: "u", fathatain: "an", kasratain: "in", dammatain: "un", freq: 261.63 },
+      { id: 2, base: "ب", name: "Ba", fathah: "ba", kasrah: "bi", dammah: "bu", fathatain: "ban", kasratain: "bin", dammatain: "bun", freq: 277.18 },
+      { id: 3, base: "ت", name: "Ta", fathah: "ta", kasrah: "ti", dammah: "tu", fathatain: "tan", kasratain: "tin", dammatain: "tun", freq: 293.66 },
+      { id: 4, base: "ث", name: "Tsa", fathah: "tsa", kasrah: "tsi", dammah: "tsu", fathatain: "tsan", kasratain: "tsin", dammatain: "tsun", freq: 311.13 },
+      { id: 5, base: "ج", name: "Jim", fathah: "ja", kasrah: "ji", dammah: "ju", fathatain: "jan", kasratain: "jin", dammatain: "jun", freq: 329.63 },
+      { id: 6, base: "ح", name: "Ha", fathah: "ha", kasrah: "hi", dammah: "hu", fathatain: "han", kasratain: "hin", dammatain: "hun", freq: 349.23 },
+      { id: 7, base: "خ", name: "Kha", fathah: "kha", kasrah: "khi", dammah: "khu", fathatain: "khan", kasratain: "khin", dammatain: "khun", freq: 369.99 },
+      { id: 8, base: "د", name: "Dal", fathah: "da", kasrah: "di", dammah: "du", fathatain: "dan", kasratain: "din", dammatain: "dun", freq: 392.00 },
+      { id: 9, base: "ذ", name: "Dzal", fathah: "dza", kasrah: "dzi", dammah: "dzu", fathatain: "dzan", kasratain: "dzin", dammatain: "dzun", freq: 415.30 },
+      { id: 10, base: "ر", name: "Ra", fathah: "ra", kasrah: "ri", dammah: "ru", fathatain: "ran", kasratain: "rin", dammatain: "run", freq: 440.00 },
+      { id: 11, base: "ز", name: "Zai", fathah: "za", kasrah: "zi", dammah: "zu", fathatain: "zan", kasratain: "zin", dammatain: "zun", freq: 466.16 },
+      { id: 12, base: "س", name: "Sin", fathah: "sa", kasrah: "si", dammah: "su", fathatain: "san", kasratain: "sin", dammatain: "sun", freq: 493.88 },
+      { id: 13, base: "ش", name: "Syin", fathah: "sya", kasrah: "syi", dammah: "syu", fathatain: "syan", kasratain: "syin", dammatain: "syun", freq: 261.63 },
+      { id: 14, base: "ص", name: "Shad", fathah: "sha", kasrah: "shi", dammah: "shu", fathatain: "shan", kasratain: "shin", dammatain: "shun", freq: 277.18 },
+      { id: 15, base: "ض", name: "Dhad", fathah: "dha", kasrah: "dhi", dammah: "dhu", fathatain: "dhan", kasratain: "dhin", dammatain: "dhun", freq: 293.66 },
+      { id: 16, base: "ط", name: "Tha", fathah: "tha", kasrah: "thi", dammah: "thu", fathatain: "than", kasratain: "thin", dammatain: "thun", freq: 311.13 },
+      { id: 17, base: "ظ", name: "Zha", fathah: "zha", kasrah: "zhi", dammah: "zhu", fathatain: "zhan", kasratain: "zhin", dammatain: "zhun", freq: 329.63 },
+      { id: 18, base: "ع", name: "Ain", fathah: "a", kasrah: "i", dammah: "u", fathatain: "an", kasratain: "in", dammatain: "un", freq: 349.23 },
+      { id: 19, base: "غ", name: "Ghain", fathah: "gha", kasrah: "ghi", dammah: "ghu", fathatain: "ghan", kasratain: "ghin", dammatain: "ghun", freq: 369.99 },
+      { id: 20, base: "ف", name: "Fa", fathah: "fa", kasrah: "fi", dammah: "fu", fathatain: "fan", kasratain: "fin", dammatain: "fun", freq: 392.00 },
+      { id: 21, base: "ق", name: "Qaf", fathah: "qa", kasrah: "qi", dammah: "qu", fathatain: "qan", kasratain: "qin", dammatain: "qun", freq: 415.30 },
+      { id: 22, base: "ك", name: "Kaf", fathah: "ka", kasrah: "ki", dammah: "ku", fathatain: "kan", kasratain: "kin", dammatain: "kun", freq: 440.00 },
+      { id: 23, base: "ل", name: "Lam", fathah: "la", kasrah: "li", dammah: "lu", fathatain: "lan", kasratain: "lin", dammatain: "lun", freq: 466.16 },
+      { id: 24, base: "م", name: "Mim", fathah: "ma", kasrah: "mi", dammah: "mu", fathatain: "man", kasratain: "min", dammatain: "mun", freq: 493.88 },
+      { id: 25, base: "ن", name: "Nun", fathah: "na", kasrah: "ni", dammah: "nu", fathatain: "nan", kasratain: "nin", dammatain: "nun", freq: 261.63 },
+      { id: 26, base: "و", name: "Wau", fathah: "wa", kasrah: "wi", dammah: "wu", fathatain: "wan", kasratain: "win", dammatain: "wun", freq: 277.18 },
+      { id: 27, base: "هـ", name: "Ha'", fathah: "ha", kasrah: "hi", dammah: "hu", fathatain: "han", kasratain: "hin", dammatain: "hun", freq: 293.66 },
+      { id: 28, base: "ء", name: "Hamzah", fathah: "a", kasrah: "i", dammah: "u", fathatain: "an", kasratain: "in", dammatain: "un", freq: 311.13 },
+      { id: 29, base: "ي", name: "Ya", fathah: "ya", kasrah: "yi", dammah: "yu", fathatain: "yan", kasratain: "yin", dammatain: "yun", freq: 329.63 }
+    ];
+
+    const HARAKAT_MARKS = {
+      fathah: "َ",
+      kasrah: "ِ",
+      dammah: "ُ",
+      fathatain: "ً",
+      kasratain: "ٍ",
+      dammatain: "ٌ"
+    };
+
+    const LOCKED_TANPA_HARAKAT_SPEECH = Object.freeze({
+      rate: 0.86,
+      pitch: 0.96,
+      volume: 1.0
+    });
+
+    const HARAKAT_SPEECH_CONFIG = Object.freeze({
+      fathah: { rate: 0.84, pitch: 1.0, volume: 1.0 },
+      kasrah: { rate: 0.84, pitch: 1.04, volume: 1.0 },
+      dammah: { rate: 0.84, pitch: 0.95, volume: 1.0 },
+      fathatain: { rate: 0.82, pitch: 1.0, volume: 1.0 },
+      kasratain: { rate: 0.82, pitch: 1.04, volume: 1.0 },
+      dammatain: { rate: 0.82, pitch: 0.95, volume: 1.0 }
+    });
+
+    let currentMode = "tanpa_harakat";
+    let currentHarakat = "fathah";
+    let selectedLetter = HIJAIYAH_LETTERS[0];
+    let audioCtx = null;
+    let activeOsc = null;
+    let activeGain = null;
+    let playbackSeq = 0;
+
+    function getHarakatCarrierBase(letter) {
+      if (letter.base === "ا" || letter.base === "ء") {
+        return "أ";
+      }
+      if (letter.base === "هـ") {
+        return "ه";
+      }
+      return letter.base;
+    }
+
+    function getDisplayGlyph(letter) {
+      if (currentMode === "tanpa_harakat") {
+        return letter.base;
+      }
+      const carrier = getHarakatCarrierBase(letter);
+      const mark = HARAKAT_MARKS[currentHarakat] || "";
+      if (currentHarakat === "kasrah" && letter.base === "ا") {
+        return "إ" + mark;
+      }
+      return carrier + mark;
+    }
+
+    function normalizeEndingDiphthongs(text) {
+      return text
+        .replace(/(ai|ui|oi|ei)$/i, "ii")
+        .replace(/(oa|ia|ea|ua)$/i, "aa")
+        .replace(/(au|iu|eu|ou)$/i, "uu")
+        .replace(/(ao|io|uo|eo)$/i, "oo");
+    }
+
+    function applyCustomPronunciationMap(raw) {
+      let s = String(raw || "").trim();
+      const exactMap = {
+        "Qofu": "Quu",
+        "Qofa": "Qoo",
+        "Qofi": "Qii",
+        "Ain": "iin",
+        "Oin": "iin",
+        "Uin": "iin",
+        "Aun": "uun",
+        "Oun": "uun",
+        "Oan": "oon",
+        "Uu": "uun",
+        "Qofan": "Qoon",
+        "Qofin": "Qiin",
+        "Qofun": "Quun",
+        "Aa'": "'aa"
+      };
+      if (Object.prototype.hasOwnProperty.call(exactMap, s)) {
+        return exactMap[s];
+      }
+      s = s
+        .replace(/qofu/gi, "Quu")
+        .replace(/qofa/gi, "Qoo")
+        .replace(/qofi/gi, "Qii")
+        .replace(/(ain|oin|uin)/gi, "iin")
+        .replace(/(aun|oun)/gi, "uun")
+        .replace(/oan/gi, "oon")
+        .replace(/uu/gi, "uun")
+        .replace(/qofan/gi, "Qoon")
+        .replace(/qofin/gi, "Qiin")
+        .replace(/qofun/gi, "Quun")
+        .replace(/aa'/gi, "'aa");
+      return normalizeEndingDiphthongs(s);
+    }
+
+    function getDisplayLatin(letter) {
+      if (currentMode === "tanpa_harakat") {
+        return applyCustomPronunciationMap(letter.name);
+      }
+      const rawSyllable = letter[currentHarakat] || letter.name;
+      return applyCustomPronunciationMap(rawSyllable);
+    }
+
+    function getArabicSpeechTarget(letter) {
+      const glyph = getDisplayGlyph(letter);
+      if (currentMode === "tanpa_harakat") {
+        return glyph;
+      }
+      if (currentHarakat === "fathatain" || currentHarakat === "kasratain" || currentHarakat === "dammatain") {
+        return glyph + " نْ";
+      }
+      return glyph;
+    }
+
+    function getIndonesianSpeechTarget(letter) {
+      return getDisplayLatin(letter);
+    }
+
+    function stopAllAudio() {
+      playbackSeq += 1;
+      try {
+        if (window.speechSynthesis) {
+          window.speechSynthesis.cancel();
+        }
+      } catch (e) {}
+
+      try {
+        if (activeOsc) {
+          activeOsc.stop();
+          activeOsc.disconnect();
+        }
+      } catch (e) {}
+      activeOsc = null;
+
+      try {
+        if (activeGain) {
+          activeGain.disconnect();
+        }
+      } catch (e) {}
+      activeGain = null;
+    }
+
+    async function ensureAudioContextReady() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      if (!audioCtx) {
+        try {
+          audioCtx = new AudioCtx({ sampleRate: 48000 });
+        } catch (e) {
+          audioCtx = new AudioCtx();
+        }
+      }
+      if (audioCtx.state === "suspended") {
+        try {
+          await audioCtx.resume();
+        } catch (e) {}
+      }
+      return audioCtx;
+    }
+
+    function createSoftSaturationCurve(amount = 12) {
+      const samples = 256;
+      const curve = new Float32Array(samples);
+      for (let i = 0; i < samples; i++) {
+        const x = (i * 2) / samples - 1;
+        curve[i] = ((3 + amount) * x * 20 * (Math.PI / 180)) / (Math.PI + amount * Math.abs(x));
+      }
+      return curve;
+    }
+
+    async function playHdAcousticCue(letter, seqId) {
+      const ctx = await ensureAudioContextReady();
+      if (!ctx || seqId !== playbackSeq) return;
+
+      const now = ctx.currentTime;
+      const duration = currentMode === "tanpa_harakat" ? 0.34 : 0.28;
+      const factor = currentMode === "tanpa_harakat" ? 1.0 : 1.03;
+      const baseFreq = (letter.freq || 300) * factor;
+
+      const osc = ctx.createOscillator();
+      const shaper = ctx.createWaveShaper();
+      shaper.curve = createSoftSaturationCurve(10);
+      shaper.oversample = "4x";
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(baseFreq * 2.2, now);
+      filter.Q.setValueAtTime(1.8, now);
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(0.14, now + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(baseFreq, now);
+      osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.02, now + duration);
+
+      osc.connect(shaper);
+      shaper.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+
+      activeOsc = osc;
+      activeGain = gain;
+
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+      osc.onended = () => {
+        if (activeOsc === osc) {
+          activeOsc = null;
+          activeGain = null;
+        }
+      };
+    }
+
+    function pickSpeechVoice() {
+      if (!window.speechSynthesis || !window.speechSynthesis.getVoices) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (!voices.length) return null;
+      const arVoice = voices.find((v) => /^ar(-|_|$)/i.test(v.lang));
+      if (arVoice) return arVoice;
+      const idVoice = voices.find((v) => /^id(-|_|$)/i.test(v.lang));
+      return idVoice || voices[0];
+    }
+
+    async function speakLetterInstant(letter) {
+      stopAllAudio();
+      const seqId = playbackSeq;
+
+      await playHdAcousticCue(letter, seqId);
+      if (seqId !== playbackSeq) return;
+
+      if (!window.speechSynthesis || typeof SpeechSynthesisUtterance === "undefined") {
+        return;
+      }
+
+      const isTanpa = currentMode === "tanpa_harakat";
+      const speechCfg = isTanpa
+        ? LOCKED_TANPA_HARAKAT_SPEECH
+        : (HARAKAT_SPEECH_CONFIG[currentHarakat] || { rate: 0.84, pitch: 1.0, volume: 1.0 });
+
+      const textToSpeak = isTanpa
+        ? getArabicSpeechTarget(letter)
+        : getIndonesianSpeechTarget(letter);
+
+      try {
+        const utterance = new SpeechSynthesisUtterance(textToSpeak);
+        const voice = pickSpeechVoice();
+        if (voice) {
+          utterance.voice = voice;
+          utterance.lang = voice.lang;
+        } else {
+          utterance.lang = isTanpa ? "ar-SA" : "id-ID";
+        }
+        utterance.rate = speechCfg.rate;
+        utterance.pitch = speechCfg.pitch;
+        utterance.volume = speechCfg.volume;
+        window.speechSynthesis.speak(utterance);
+      } catch (err) {}
+    }
+
+    function renderSelectedPanel() {
+      document.getElementById("selectedGlyph").textContent = getDisplayGlyph(selectedLetter);
+      document.getElementById("selectedLatin").textContent = getDisplayLatin(selectedLetter);
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById("lettersGrid");
+      grid.innerHTML = "";
+      HIJAIYAH_LETTERS.forEach((letter) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "letter-card" + (letter.id === selectedLetter.id ? " selected" : "");
+        card.setAttribute("aria-label", `${getDisplayLatin(letter)} (${getDisplayGlyph(letter)})`);
+
+        const glyphEl = document.createElement("div");
+        glyphEl.className = "letter-glyph";
+        glyphEl.textContent = getDisplayGlyph(letter);
+
+        const labelEl = document.createElement("div");
+        labelEl.className = "letter-label";
+        labelEl.textContent = getDisplayLatin(letter);
+
+        card.appendChild(glyphEl);
+        card.appendChild(labelEl);
+
+        card.addEventListener("click", () => {
+          selectedLetter = letter;
+          renderSelectedPanel();
+          renderGrid();
+          speakLetterInstant(letter);
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.getElementById("modeTanpaBtn").classList.toggle("active", mode === "tanpa_harakat");
+      document.getElementById("modeDenganBtn").classList.toggle("active", mode === "dengan_harakat");
+      document.getElementById("harakatRow").hidden = mode !== "dengan_harakat";
+      renderSelectedPanel();
+      renderGrid();
+    }
+
+    function setHarakat(harakat) {
+      currentHarakat = harakat;
+      document.querySelectorAll(".harakat-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.harakat === harakat);
+      });
+      renderSelectedPanel();
+      renderGrid();
+    }
+
+    async function requestLandscapeLock() {
+      try {
+        if (screen.orientation && typeof screen.orientation.lock === "function") {
+          await screen.orientation.lock("landscape");
+        }
+      } catch (e) {}
+    }
+
+    document.getElementById("startAppBtn").addEventListener("click", async () => {
+      await ensureAudioContextReady();
+      document.getElementById("welcomeScreen").hidden = true;
+      document.getElementById("mainAppView").hidden = false;
+      renderSelectedPanel();
+      renderGrid();
+    });
+
+    document.getElementById("homeBtn").addEventListener("click", () => {
+      stopAllAudio();
+      document.getElementById("mainAppView").hidden = true;
+      document.getElementById("welcomeScreen").hidden = false;
+    });
+
+    document.getElementById("landscapeBtn").addEventListener("click", () => {
+      requestLandscapeLock();
+    });
+
+    document.getElementById("modeTanpaBtn").addEventListener("click", () => setMode("tanpa_harakat"));
+    document.getElementById("modeDenganBtn").addEventListener("click", () => setMode("dengan_harakat"));
+
+    document.querySelectorAll(".harakat-btn").forEach((btn) => {
+      btn.addEventListener("click", () => setHarakat(btn.dataset.harakat));
+    });
+
+    document.getElementById("playSelectedBtn").addEventListener("click", () => {
+      speakLetterInstant(selectedLetter);
+    });
+
+    document.getElementById("replayBtn").addEventListener("click", () => {
+      speakLetterInstant(selectedLetter);
+    });
+
+    document.getElementById("stopBtn").addEventListener("click", () => {
+      stopAllAudio();
+    });
+
+    if (window.speechSynthesis && "onvoiceschanged" in window.speechSynthesis) {
+      window.speechSynthesis.onvoiceschanged = () => pickSpeechVoice();
+    }
+
+    renderSelectedPanel();
+    renderGrid();
+  </script>
+</body>
+</html>
